@@ -1,0 +1,10 @@
+.runtime/
+__pycache__/
+*.pyc
+node_modules/
+.expo/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store

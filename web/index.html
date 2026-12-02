@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobSearch Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div><span class="brand-mark" aria-hidden="true">J</span> JobSearch Studio</div><span id="mode" class="mode"></span></header>
+  <main>
+    <section class="heading">
+      <h1>Application workspace</h1>
+      <button id="refresh" class="secondary">Refresh</button>
+    </section>
+    <form id="auth" hidden>
+      <label for="token">Workspace access token</label>
+      <input id="token" type="password" required>
+      <button>Connect</button>
+    </form>
+    <p id="message" role="status" hidden></p>
+    <div id="panel" hidden>
+      <section class="card shortlist">
+        <div class="card-title">
+          <h2>Ranked jobs</h2>
+          <button id="rank">Run · rank up to 50</button>
+        </div>
+        <div id="progress" class="progress" role="status"></div>
+        <div id="selection" class="selection" hidden>
+          <button id="top" class="secondary">Select top 15</button>
+          <button id="clear" class="secondary">Clear</button>
+          <span id="selected-count"></span>
+          <button id="submit">Submit selected</button>
+        </div>
+        <div id="jobs" class="job-list"></div>
+      </section>
+      <div class="layout">
+        <section class="card">
+          <div class="card-title"><h2>Application tracker</h2><input id="query" type="search" placeholder="Search company or role" aria-label="Search applications"></div>
+          <div id="filters" class="filters" aria-label="Application filters"></div>
+          <div id="rows" class="tracker-list"></div>
+        </section>
+        <aside>
+          <section class="card stack">
+            <h2>Inbox updates</h2>
+            <div id="activity"></div>
+            <details class="inbox-tools">
+              <summary>More actions</summary>
+              <div class="toolbar">
+                <button id="mail" class="secondary">Sync inbox</button>
+                <button id="outbox" class="secondary">Update Excel</button>
+                <button id="import" class="secondary">Import tracker</button>
+              </div>
+            </details>
+          </section>
+          <section class="card stack" id="batch" hidden><h2>Latest application batch</h2><div id="batch-results"></div></section>
+        </aside>
+      </div>
+    </div>
+    <dialog id="confirm">
+      <form id="confirm-form" method="dialog">
+        <h2>Submit selected applications</h2>
+        <p id="confirm-summary"></p>
+        <label id="confirm-label">Type SUBMIT to confirm
+          <input id="confirmation" autocomplete="off">
+        </label>
+        <div class="toolbar">
+          <button id="cancel" type="button" class="secondary">Cancel</button>
+          <button id="confirm-submit">Submit</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

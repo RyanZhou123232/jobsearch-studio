@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "JobSearch Studio",
+    "slug": "jobsearch-studio",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "com.jobsearchstudio.mobile",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Connect to your JobSearch Studio server on your Wi-Fi network.",
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+      }
+    },
+    "android": {"package": "com.jobsearchstudio.mobile"}
+  }
+}
