@@ -11,7 +11,7 @@ JobSearch Studio is a human-in-the-loop internship application platform. I wante
 
 I built the original JobSearch workflow before adding Studio. I used OpenAI Codex to build and test the web dashboard, Expo app, and adapter that connects both clients to JobSearch. The [prompt log](prompt_log.md) records the main development decisions.
 
-For the public demo, use **Run** to generate a sample shortlist, select a few jobs, and follow the simulated results in the tracker. My live workspace runs locally. The public demo uses fictional records, and the workbook, reports, credentials, and runtime files stay out of the public repository.
+In the [public web demo](https://ryanzhou123232.github.io/jobsearch-studio/), use **Run** to generate a sample shortlist, select a few jobs, and follow the simulated results in the tracker. My live workspace runs locally. The public demo uses fictional records, and the workbook, reports, credentials, and runtime files stay out of the public repository.
 
 ## AI-generated setup notes
 
@@ -31,6 +31,8 @@ For mobile over the same Wi-Fi, start the API with `python3 -m server.main --hos
 pnpm install --frozen-lockfile
 pnpm start --go
 ```
+
+On a physical iPhone, sign in to Expo CLI and Expo Go with the same account.
 
 Open the QR code with Expo Go for SDK 58. Enter the Mac's API address in the app, for example `http://192.168.1.10:8765`. The phone shows the latest batch, inbox updates, and applications that need review. Pull down to refresh. See [Expo's device instructions](https://docs.expo.dev/get-started/start-developing/).
 
