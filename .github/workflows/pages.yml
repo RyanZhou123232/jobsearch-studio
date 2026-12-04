@@ -18,7 +18,21 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - run: python scripts/build_public_demo.py dist
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.25.0'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: mobile
+      - run: pnpm exec expo export --platform web --output-dir dist --max-workers 2
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_HOSTED_DEMO: '1'
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+      - run: python scripts/build_public_demo.py dist --mobile mobile/dist
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

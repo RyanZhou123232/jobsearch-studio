@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import argparse
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from server.workspace import Workspace
 
 
-def main(destination):
+def main(destination, mobile_export):
     destination.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as runtime:
         workspace = Workspace(runtime)
@@ -29,9 +30,22 @@ def main(destination):
     index = index.replace('href="/style.css"', 'href="./style.css"')
     index = index.replace('<script src="/app.js" defer></script>',
                           '<script src="./public-demo.js" defer></script>\n  <script src="./app.js" defer></script>')
+    if mobile_export:
+        mobile = destination / "mobile"
+        shutil.copytree(mobile_export, mobile, dirs_exist_ok=True)
+        index = index.replace('<span id="mode" class="mode"></span>',
+                              '<a class="mode" href="./mobile/">Mobile demo</a><span id="mode" class="mode"></span>')
+        mobile_index = mobile / "index.html"
+        html = mobile_index.read_text()
+        html = html.replace("<head>", '<head><script src="../public-demo.js"></script>', 1)
+        mobile_index.write_text(html)
     (destination / "index.html").write_text(index)
     (destination / "demo-data.json").write_text(json.dumps(fixtures))
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("destination", type=Path)
+    parser.add_argument("--mobile", type=Path)
+    args = parser.parse_args()
+    main(args.destination, args.mobile)

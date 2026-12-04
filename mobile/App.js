@@ -4,6 +4,8 @@ import {
   StatusBar, StyleSheet, Text, TextInput, View,
 } from "react-native";
 
+const hostedDemo = Platform.OS === "web" && process.env.EXPO_PUBLIC_HOSTED_DEMO === "1";
+
 const reviewActions = {open: "Reopen", later: "Review later", done: "Mark reviewed"};
 
 export default function App() {
@@ -16,6 +18,7 @@ export default function App() {
   const [selected, setSelected] = useState("");
 
   async function request(path, options = {}) {
+    if (hostedDemo) return globalThis.publicDemoRequest(path, options);
     const url = new URL(address.trim());
     if (!["https:", "http:"].includes(url.protocol)) throw new Error("Enter an HTTP or HTTPS server URL.");
     const headers = {"Content-Type": "application/json"};
@@ -41,6 +44,10 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (hostedDemo) load();
+  }, []);
+
+  useEffect(() => {
     if (!workspace?.active || busy) return;
     const timer = setTimeout(() => load(), 2000);
     return () => clearTimeout(timer);
@@ -56,12 +63,15 @@ export default function App() {
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <StatusBar barStyle="dark-content" />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+      <ScrollView contentContainerStyle={[styles.content, hostedDemo && styles.hostedContent]} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={busy} onRefresh={() => load()} />}>
         <Text style={styles.brand}>JobSearch Studio</Text>
-        <Text style={styles.title}>{workspace ? "Application inbox" : "Connect to workspace"}</Text>
+        <Text style={styles.title}>{workspace || hostedDemo ? "Application inbox" : "Connect to workspace"}</Text>
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
         {!workspace ? (
+          hostedDemo ? (
+            <Button label={busy ? "Loading…" : "Reload demo"} disabled={busy} onPress={() => load()} />
+          ) : (
           <View style={styles.card}>
             <Text style={styles.label}>Server URL</Text>
             <TextInput style={styles.input} value={address} onChangeText={setAddress} autoCapitalize="none"
@@ -71,13 +81,16 @@ export default function App() {
               autoCapitalize="none" accessibilityLabel="Access token" />
             <Button label={busy ? "Connecting…" : "Connect"} disabled={busy || !address.trim()} onPress={() => load()} />
           </View>
+          )
         ) : (
           <>
             <Text style={styles.quiet}>{workspace.mode === "demo" ? "Demo workspace" : "Local JobSearch"}</Text>
             <View style={styles.actions}>
               <Button label={showAll ? `Needs review (${attention.length})` : `All applications (${applications.length})`}
                 onPress={() => setShowAll(!showAll)} />
-              <Button label="Disconnect" disabled={busy} onPress={() => {setWorkspace(null); setToken(""); setSelected("");}} />
+              {hostedDemo
+                ? <Button label="Refresh" disabled={busy} onPress={() => load()} />
+                : <Button label="Disconnect" disabled={busy} onPress={() => {setWorkspace(null); setToken(""); setSelected("");}} />}
             </View>
             {batch ? (
               <View style={styles.card}>
@@ -152,6 +165,7 @@ const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: "#f1f4fa"},
   content: {paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 24 : 66,
     paddingHorizontal: 20, paddingBottom: 32, gap: 13},
+  hostedContent: {width: "100%", maxWidth: 650, alignSelf: "center", paddingTop: 28},
   brand: {fontSize: 15, fontWeight: "700", color: "#343ab2"},
   title: {fontSize: 30, fontWeight: "800", color: "#162138"},
   card: {padding: 15, backgroundColor: "#fff", borderWidth: 1, borderColor: "#dce3ef", borderRadius: 13, gap: 10},

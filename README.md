@@ -13,6 +13,8 @@ I built the original JobSearch workflow before adding Studio. I used OpenAI Code
 
 In the [public web demo](https://ryanzhou123232.github.io/jobsearch-studio/), use **Run** to generate a sample shortlist, select a few jobs, and follow the simulated results in the tracker. My live workspace runs locally. The public demo uses fictional records, and the workbook, reports, credentials, and runtime files stay out of the public repository.
 
+The [hosted mobile demo](https://ryanzhou123232.github.io/jobsearch-studio/mobile/) runs the same Expo interface through React Native Web. When opened on the same browser and device, both public views share demo tracker changes. Expo Go can still connect to the local API for testing on a physical phone.
+
 ## AI-generated setup notes
 
 Studio adds a browser dashboard and an Expo mobile inbox to the existing JobSearch engine. The demo uses sample applications, inbox updates, and tracker entries. Both clients read the same API.

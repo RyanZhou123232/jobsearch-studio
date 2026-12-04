@@ -1,17 +1,25 @@
 /* Browser-only simulator for the GitHub Pages demo. */
-const demoData = fetch("./demo-data.json").then(response => {
+const demoData = fetch(new URL("./demo-data.json", document.currentScript.src)).then(response => {
   if (!response.ok) throw new Error("Could not load the sample jobs.");
   return response.json();
 });
 const demoStateKey = "jobsearch-studio-demo";
-let demoState = JSON.parse(sessionStorage.getItem(demoStateKey) || '{"reviews":{},"submitted":{},"runs":[]}');
+function readDemo() {
+  try {
+    return JSON.parse(localStorage.getItem(demoStateKey) || sessionStorage.getItem(demoStateKey))
+      || {reviews: {}, submitted: {}, runs: []};
+  } catch {
+    return {reviews: {}, submitted: {}, runs: []};
+  }
+}
 
-function saveDemo() {
-  sessionStorage.setItem(demoStateKey, JSON.stringify(demoState));
+function saveDemo(state) {
+  localStorage.setItem(demoStateKey, JSON.stringify(state));
 }
 
 async function publicDemoRequest(path, options) {
   const data = await demoData;
+  const demoState = readDemo();
   if (path === "/workspace") {
     const tracked = [...data.applications, ...Object.values(demoState.submitted)];
     return {
@@ -27,7 +35,7 @@ async function publicDemoRequest(path, options) {
   if (path.startsWith("/applications/")) {
     const id = decodeURIComponent(path.split("/").pop());
     demoState.reviews[id] = request.review;
-    saveDemo();
+    saveDemo(demoState);
     return {id, review: request.review};
   }
   if (path !== "/runs") throw new Error("This action is unavailable.");
@@ -54,6 +62,6 @@ async function publicDemoRequest(path, options) {
     throw new Error("Live tracker tools are available in the local app.");
   }
   demoState.runs = [run];
-  saveDemo();
+  saveDemo(demoState);
   return {id: run.id, status: run.status};
 }
